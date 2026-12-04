@@ -1,31 +1,19 @@
-# Spotify Podcast Video Previews A/B Test
+# Spotify podcast video previews A/B test
 
-Start with `executive_summary.md`. This project uses a simulated A/B experiment to evaluate whether video previews improve podcast listening and engagement while keeping app crashes and music listening within acceptable limits.
+Start with [executive_summary.md](executive_summary.md). The project uses the supplied simulated experiment and follows the accompanying product brief.
 
-## Project files
+- `analysis.sql` contains the SQLite cleaning, audit, joins, user-level metrics and summaries.
+- `analysis.ipynb` contains the executed analysis, randomisation checks, significance tests, robustness checks, guardrails, segments, power and a daily trend chart.
+- `data/` contains the supplied CSVs and brief.
+- `outputs/` contains the cleaning log, user-level and variant tables, and statistical results.
 
-- `analysis.sql` — SQLite queries for cleaning, auditing, and joining the data, plus user-level metrics and summaries.
-- `analysis.ipynb` — Executed Python notebook with randomisation checks, significance tests, guardrail checks, segment analysis, power analysis, and a daily trend chart.
-- `data/` — Supplied CSVs and experiment brief.
-- `outputs/` — Cleaning log, user-level metrics, group summaries, and statistical results.
+To rerun, install the dependencies with `python -m pip install -r requirements.txt`. Open `analysis.ipynb` from this folder and run all cells. The notebook loads the CSVs into in-memory SQLite and recreates the CSV outputs and trend chart. The analysis runs with SciPy for power calculations and uses statsmodels when installed.
 
-## How to run
-
-1. Install dependencies with `python -m pip install -r requirements.txt`.
-2. Open `analysis.ipynb` from the project folder and run all cells.
-3. The notebook loads the CSVs into in-memory SQLite and recreates the output tables and daily trend chart.
-
-## Key finding
-
-Video previews increased daily podcast listening by **10.4%** (p = 0.0149). App crashes increased **18.8%**, exceeding the **10%** limit. The recommendation is to **fix the crash issue and retest before launch**. The supplied data did not capture episode starts, completions, or premium cancellations.
-
-## Optional Excel cross-check
-
-Import `outputs/user_metrics.csv` and create an Excel table named `Metrics`. Use these formulas to verify the two-sided Welch p-value and the absolute lift in podcast listening.
+For an optional Excel cross-check, import `outputs/user_metrics.csv`. In current Excel, convert the range to a table named `Metrics` and use the following formulas for the two-sided Welch p-value and absolute primary lift.
 
 ```excel
 =T.TEST(FILTER(Metrics[avg_daily_podcast_min],Metrics[Variant]="Treatment"),FILTER(Metrics[avg_daily_podcast_min],Metrics[Variant]="Control"),2,3)
 =AVERAGEIF(Metrics[Variant],"Treatment",Metrics[avg_daily_podcast_min])-AVERAGEIF(Metrics[Variant],"Control",Metrics[avg_daily_podcast_min])
 ```
 
-The expected results are **p = 0.0149** and **+1.0755 minutes per user-day**.
+Expected cross-check values are 0.0149 and 1.0755 minutes per user-day.
